@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context Bridge — Settings</title>
+<style>
+:root{--bg:#0f172a;--card:#17223b;--line:#2c3d61;--fg:#e8eefc;--muted:#9db0d4;--ac:#5b9dff;--ok:#22c55e;--err:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:22px;display:flex;align-items:center;gap:10px;margin:0 0 4px}
+h1 img{width:28px;height:28px;border-radius:6px}
+.sub{color:var(--muted);margin-bottom:22px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1;min-width:200px}
+.muted{color:var(--muted);font-size:13px}
+label.toggle{display:flex;align-items:flex-start;gap:10px;padding:8px 0;cursor:pointer}
+label.toggle input{margin-top:3px;width:16px;height:16px;accent-color:var(--ac)}
+label.toggle b{display:block;font-weight:600}
+select,input[type=number],input[type=text]{background:#0c1526;color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit}
+button.btn{background:var(--ac);color:#06121f;border:0;border-radius:7px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+button.btn.danger{background:transparent;color:#fca5a5;border:1px solid rgba(239,68,68,.45);font-weight:500}
+button.btn:hover{filter:brightness(1.08)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;border:1px solid var(--line);margin:0 6px 6px 0}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
+.badge.red{background:rgba(239,68,68,.2);color:#fca5a5}
+.badge.green{background:rgba(34,197,94,.18);color:#86efac}
+pre{white-space:pre-wrap;background:#0c1526;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:360px;overflow:auto;font:12px/1.45 ui-monospace,Consolas,monospace}
+details summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:13px}
+#saveStatus{color:var(--ok);margin-left:10px;font-size:13px;opacity:0;transition:opacity .2s}
+#saveStatus.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><img src="icons/icon48.png" alt="">Context Bridge</h1>
+  <div class="sub">Keep your AI progress across models and accounts. Everything stays in this browser (chrome.storage.local). No external server is contacted.</div>
+
+  <h2>Capture &amp; handoff</h2>
+  <div class="card">
+    <label class="toggle"><input type="checkbox" id="autoFill"><span><b>Auto-fill the handoff prompt</b><div class="muted">When a new AI tab opens for a handoff, paste the prepared prompt into the chat box automatically. You press Send.</div></span></label>
+    <label class="toggle"><input type="checkbox" id="autoSend"><span><b>Auto-send after filling</b><div class="muted">Let the new AI start working immediately when the handoff tab loads. Off by default so you can review first.</div></span></label>
+    <label class="toggle"><input type="checkbox" id="notifyOnLimit"><span><b>Notify me when a limit is detected</b><div class="muted">Show a system notification with a one-click "Continue on …" button.</div></span></label>
+    <div class="row" style="margin-top:8px">
+      <span>Default "Continue on" target</span>
+      <select id="defaultTarget"></select>
+    </div>
+  </div>
+
+  <h2>Handoff prompt contents</h2>
+  <div class="card">
+    <div class="row">
+      <span>Style</span>
+      <select id="handoffStyle">
+        <option value="structured">Structured (recommended for coding/planning tasks)</option>
+        <option value="compact">Compact (short, fits tight context windows)</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span>Recent messages included</span>
+      <input type="number" id="maxMessages" min="2" max="30" style="width:80px">
+      <span class="muted">default 8</span>
+      <span style="margin-left:16px">Max characters per message</span>
+      <input type="number" id="maxMessageChars" min="200" max="6000" step="100" style="width:100px">
+    </div>
+  </div>
+
+  <h2>Saved progress <span class="muted" id="count"></span></h2>
+  <div class="card">
+    <div class="row">
+      <button class="btn ghost" id="exportBtn">Export all data (JSON)</button>
+      <button class="btn ghost" id="importBtn">Import backup</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <button class="btn danger" id="wipeBtn">Delete all saved progress</button>
+    </div>
+  </div>
+  <div class="card" id="convTableWrap"></div>
+
+  <h2>Supported AI sites</h2>
+  <div class="card" id="siteList"></div>
+
+  <h2>Install &amp; use tips</h2>
+  <div class="card muted">
+    <p style="margin-top:0"><b style="color:var(--fg)">First time?</b> Open your AI site in a new tab once after installing the extension, so the page script can attach.</p>
+    <p><b style="color:var(--fg)">When a limit hits:</b> a red "!" badge appears on the extension icon and a banner shows on the page. Click <b>"Continue on …"</b> — the new AI opens with the handoff prompt ready.</p>
+    <p><b style="color:var(--fg)">Using a different account?</b> After the new tab opens, switch accounts on that site (profile icon → switch account), then use the Context Bridge popup to re-insert the prompt if needed.</p>
+    <p><b style="color:var(--fg)">Shortcut:</b> Alt+Shift+B opens the popup from any tab.</p>
+  </div>
+</div>
+<script src="sites.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Context Bridge — AI Progress & Handoff",
+  "version": "1.0.0",
+  "description": "Auto-captures your AI chat progress. When a model hits its limit, continue the same work on another AI or account without losing context.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "unlimitedStorage", "tabs", "scripting", "contextMenus", "alarms", "notifications", "clipboardWrite"],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://copilot.microsoft.com/*",
+    "https://www.perplexity.ai/*",
+    "https://perplexity.ai/*",
+    "https://chat.deepseek.com/*",
+    "https://grok.com/*",
+    "https://x.ai/*",
+    "https://chat.mistral.ai/*",
+    "https://chat.qwen.ai/*",
+    "https://lmarena.ai/*",
+    "https://poe.com/*",
+    "https://kimi.moonshot.cn/*",
+    "https://www.doubao.com/*"
+  ],
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Context Bridge",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://www.perplexity.ai/*",
+        "https://perplexity.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://grok.com/*",
+        "https://x.ai/*",
+        "https://chat.mistral.ai/*",
+        "https://chat.qwen.ai/*",
+        "https://lmarena.ai/*",
+        "https://poe.com/*",
+        "https://kimi.moonshot.cn/*",
+        "https://www.doubao.com/*"
+      ],
+      "js": ["sites.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "toggle-bridge": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Open Context Bridge"
+    }
+  }
+}

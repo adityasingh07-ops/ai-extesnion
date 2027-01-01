@@ -1,0 +1,2 @@
+/* Context Bridge — page CSS (toast uses shadow DOM; this only prevents page layout shifts) */
+#cb-host { pointer-events: auto; }
